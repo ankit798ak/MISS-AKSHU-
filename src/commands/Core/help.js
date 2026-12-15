@@ -147,10 +147,12 @@ export default {
         .setDescription("Displays the help menu with all available commands"),
 
     async execute(interaction, guildConfig, client) {
-        // Normally already acknowledged by interactionCreate.js; keep this
-        // fallback for direct invocation/testing.
-        await InteractionHelper.safeDefer(interaction);
-        
+        // interactionCreate.js normally acknowledges this command before
+        // middleware runs. Only defer here if it has not already been acknowledged.
+        if (!interaction.deferred && !interaction.replied) {
+            await InteractionHelper.safeDefer(interaction);
+        }
+
         const { embeds, components } = await createInitialHelpMenu(client);
 
         await InteractionHelper.safeEditReply(interaction, {

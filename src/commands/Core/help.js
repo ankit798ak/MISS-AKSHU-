@@ -10,6 +10,7 @@ import {
     createSelectMenu,
 } from "../../utils/components.js";
 import fs from "fs/promises";
+import { logger } from "../../utils/logger.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -146,8 +147,8 @@ export default {
         .setDescription("Displays the help menu with all available commands"),
 
     async execute(interaction, guildConfig, client) {
-        
-        const { MessageFlags } = await import('discord.js');
+        // Normally already acknowledged by interactionCreate.js; keep this
+        // fallback for direct invocation/testing.
         await InteractionHelper.safeDefer(interaction);
         
         const { embeds, components } = await createInitialHelpMenu(client);

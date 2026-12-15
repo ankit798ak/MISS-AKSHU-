@@ -60,18 +60,22 @@ export default {
 
         if (interaction.isChatInputCommand()) {
           try {
-            // /help performs shared config/database checks before command.execute().
-            // Acknowledge immediately so those checks cannot use Discord's 3-second window.
-            if (interaction.commandName === 'help') {
-              const acknowledged = await InteractionHelper.safeDefer(interaction);
-              if (!acknowledged) {
-                logger.warn('Could not acknowledge /help interaction early', {
-                  traceId: interactionTraceContext.traceId,
-                  guildId: interaction.guildId,
-                  userId: interaction.user?.id,
-                });
-                return;
-              }
+            // Acknowledge /help before database and permission checks.
+            // Discord requires an initial acknowledgement within 3 seconds.
+            if (interaction.commandName === 'help' && !interaction.deferred && !interaction.replied) {
+              logger.info('[HELP] Interaction received; sending early acknowledgement', {
+                traceId: interactionTraceContext.traceId,
+                interactionId: interaction.id,
+                guildId: interaction.guildId,
+                userId: interaction.user?.id,
+              });
+
+              await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+              logger.info('[HELP] Early acknowledgement succeeded', {
+                traceId: interactionTraceContext.traceId,
+                interactionId: interaction.id,
+              });
             }
 
             logger.info(`Command executed: /${interaction.commandName} by ${interaction.user.tag}`, {

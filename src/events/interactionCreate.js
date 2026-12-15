@@ -60,6 +60,20 @@ export default {
 
         if (interaction.isChatInputCommand()) {
           try {
+            // /help performs shared config/database checks before command.execute().
+            // Acknowledge immediately so those checks cannot use Discord's 3-second window.
+            if (interaction.commandName === 'help') {
+              const acknowledged = await InteractionHelper.safeDefer(interaction);
+              if (!acknowledged) {
+                logger.warn('Could not acknowledge /help interaction early', {
+                  traceId: interactionTraceContext.traceId,
+                  guildId: interaction.guildId,
+                  userId: interaction.user?.id,
+                });
+                return;
+              }
+            }
+
             logger.info(`Command executed: /${interaction.commandName} by ${interaction.user.tag}`, {
               event: 'interaction.command.received',
               traceId: interactionTraceContext.traceId,
